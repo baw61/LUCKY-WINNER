@@ -22,6 +22,10 @@
          color:#082f49;background:#67e8f9;cursor:pointer;margin-top:12px}
   button:disabled{opacity:.6;cursor:default}
   .small{font-size:12px;color:#94a3b8;margin-top:18px}
+  .id-box{margin:20px 0 8px;text-align:left}
+  .id-box label{display:block;margin-bottom:8px;color:#e2e8f0;font-weight:600}
+  .id-box input{width:100%;padding:14px;border:1px solid #64748b;border-radius:10px;background:#0f172a;color:#fff;font-size:18px;letter-spacing:2px}
+  .id-box .hint{font-size:12px;color:#fbbf24;margin:8px 0 0}
   .reveal{display:none;margin-top:18px;padding:18px;border-radius:14px;background:#064e3b;
           border:1px solid #34d399}
   .reveal h2{margin:0 0 8px;color:#a7f3d0}
@@ -34,10 +38,16 @@
   <div class="shield" aria-hidden="true">🛡️</div>
   <h1>ระบบตรวจสอบความปลอดภัย</h1>
   <p>กดปุ่มด้านล่างเพื่อเริ่มการตรวจสอบอุปกรณ์</p>
-  <div class="status" id="status" aria-live="polite">พร้อมเริ่มตรวจสอบ</div>
+  <div class="id-box" id="idBox">
+    <label for="demoId">🪪 กรอกเลขบัตรประชาชน (เลขสมมติ 13 หลักเท่านั้น)</label>
+    <input id="demoId" type="text" inputmode="numeric" autocomplete="off" maxlength="13" placeholder="ตัวอย่าง: 1234567890123" aria-describedby="idHint">
+    <p class="hint" id="idHint">ห้ามกรอกเลขบัตรประชาชนจริง ช่องนี้เป็นเพียงส่วนหนึ่งของเกมแกล้ง</p>
+    <button id="verify" type="button">ยืนยันข้อมูล</button>
+  </div>
+  <div class="status" id="status" aria-live="polite">กรอกเลขสมมติ 13 หลักเพื่อเล่นต่อ</div>
   <div class="track" aria-label="แถบความคืบหน้า"><div class="bar" id="bar"></div></div>
   <div id="percent">0%</div>
-  <button id="start" type="button">เริ่มตรวจสอบ עכשיו</button>
+  <button id="start" type="button" disabled>เริ่มตรวจสอบ</button>
   <section class="reveal" id="reveal" aria-live="polite">
     <h2>🤣 โดนแกล้งแล้ว!</h2>
     <p>นี่เป็นแค่เว็บแกล้งไวรัสปลอม ไม่มีการสแกนหรือติดตั้งอะไรในเครื่องของคุณ</p>
@@ -47,16 +57,31 @@
 </main>
 <script>
 const start=document.getElementById('start');
+const demoId=document.getElementById('demoId');
+const idBox=document.getElementById('idBox');
+const verify=document.getElementById('verify');
 const again=document.getElementById('again');
 const bar=document.getElementById('bar');
 const percent=document.getElementById('percent');
 const status=document.getElementById('status');
 const reveal=document.getElementById('reveal');
 let timer=null;
+verify.addEventListener('click',()=>{
+  const value=demoId.value.trim();
+  if(!/^\\d{13}$/.test(value)){
+    status.textContent='กรุณากรอกเลขสมมติให้ครบ 13 หลัก';
+    return;
+  }
+  demoId.value='';
+  idBox.style.display='none';
+  status.textContent='ยืนยันข้อมูลตัวอย่างแล้ว พร้อมเริ่มตรวจสอบ';
+  start.disabled=false;
+});
 function reset(){
   clearInterval(timer); timer=null;
   bar.style.width='0%'; percent.textContent='0%';
-  status.textContent='พร้อมเริ่มตรวจสอบ';
+  status.textContent='กรอกเลขสมมติ 13 หลักเพื่อเล่นต่อ';
+  demoId.value=''; idBox.style.display='block';
   reveal.style.display='none'; start.disabled=false; start.style.display='block';
 }
 start.addEventListener('click',()=>{
